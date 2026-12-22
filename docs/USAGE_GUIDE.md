@@ -804,3 +804,114 @@ input_set_handler(my_handler);
 input_push(code, value);
 input_poll();
 ```
+
+
+---
+
+# 46. Physical Memory Manager (PMM)
+
+## Files
+- `include/mm/pmm.h`  
+- `src/mm/pmm.c`
+
+## Purpose  
+Bitmap-based 4KB physical page frame allocator.
+
+## Usage
+```c
+mck_u32 bitmap[1024];
+mck_pmm pmm;
+mck_pmm_init(&pmm, bitmap, 32768);
+mck_pmm_mark_free(&pmm, 0);
+mck_u32 page = mck_pmm_alloc_page(&pmm);
+mck_pmm_free_page(&pmm, page);
+```
+
+---
+
+# 47. 8259 PIC (Interrupt Controller)
+
+## Files
+- `include/sys/pic.h`  
+- `src/sys/pic.c`
+
+## Purpose  
+Remaps, masks, unmasks, and sends End-of-Interrupt (EOI) to the 8259 PICs.
+
+## Usage
+```c
+mck_pic_remap(0x20, 0x28);
+mck_pic_unmask(0);
+mck_pic_eoi(0);
+```
+
+---
+
+# 48. 8253/8254 PIT Timer
+
+## Files
+- `include/sys/pit.h`  
+- `src/sys/pit.c`
+
+## Purpose  
+Configures PIT channel 0 to fire periodic timer interrupts at a given frequency.
+
+## Usage
+```c
+mck_pit_init(100);
+```
+
+
+---
+
+# 49. PS/2 Keyboard Scancode Decoder
+
+## Files
+- `include/drivers/keyboards/ps2.h`  
+- `src/drivers/keyboards/ps2.c`
+
+## Purpose  
+Decodes PS/2 Set 1 keyboard scancodes into ASCII characters with Shift and CapsLock state tracking.
+
+## Usage
+```c
+mck_ps2_state kbd;
+mck_ps2_init(&kbd);
+char c = mck_ps2_decode(&kbd, scancode);
+```
+
+---
+
+# 50. Cooperative Task Scheduler
+
+## Files
+- `include/sys/sched.h`  
+- `src/sys/sched.c`
+
+## Purpose  
+Fixed-size round-robin cooperative task scheduler with block and unblock support.
+
+## Usage
+```c
+mck_sched_init();
+mck_u32 tid = mck_sched_add(my_task, 0);
+mck_sched_tick();
+```
+
+---
+
+# 51. Syscall Dispatcher
+
+## Files
+- `include/sys/syscall.h`  
+- `src/sys/syscall.c`
+
+## Purpose  
+Static system call dispatch table for kernel/userland boundaries.
+
+## Usage
+```c
+mck_syscall_init();
+mck_syscall_register(1, sys_write);
+long ret = mck_syscall_dispatch(1, fd, buf, len, 0);
+```

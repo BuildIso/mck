@@ -10,4 +10,4 @@ If you see a bug please leave a [issue](https://github.com/BuildIso/mck/issues).
 
 [License](https://github.com/BuildIso/mck/blob/main/LICENSE)
 
-[Source code](https://github.com/BuildIso/mck/blob/main/installer/setup.iss) of mck-installer.exe
+[Source code](https://github.com/BuildIso/mck/blob/main/installer/setup.iss) of mck-installer.exe 
