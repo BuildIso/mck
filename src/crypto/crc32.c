@@ -5,6 +5,8 @@ unsigned long mck_crc32(const void *data, unsigned long size) {
     unsigned long crc = 0xFFFFFFFFUL;
     unsigned long i, j;
 
+    if (!p && size > 0) return 0;
+
     for (i = 0; i < size; ++i) {
         crc ^= (unsigned long)p[i];
         for (j = 0; j < 8; ++j) {

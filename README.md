@@ -1,13 +1,13 @@
-Full README.md in https://github.com/BuildIso/mck/blob/main/docs/README.md
+# mck — Minimal Core Kit
 
-Official Website: https://mckit.pages.dev/
+`mck` (**Minimal Core Kit**) is a clean, freestanding C89 foundation kit for building operating systems without starting from zero.
 
-mck = Minimal Core Kit
-
-If you see a bug please leave a [issue](https://github.com/BuildIso/mck/issues).
-
-[Usage Guide](https://github.com/BuildIso/mck/blob/main/docs/USAGE_GUIDE.md)
-
-[License](https://github.com/BuildIso/mck/blob/main/LICENSE)
-
-[Source code](https://github.com/BuildIso/mck/blob/main/installer/setup.iss) of mck-installer.exe 
+- **Official Website**: https://mckit.pages.dev/
+- **Full Documentation**: [docs/README.md](docs/README.md)
+- **Usage Guide**: [docs/USAGE_GUIDE.md](docs/USAGE_GUIDE.md)
+- **How to Build & Run**: [docs/HOW_TO_BUILD.md](docs/HOW_TO_BUILD.md)
+- **Troubleshooting**: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
+- **Architecture & Memory Map**: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- **Security Policy**: [SECURITY.md](SECURITY.md)
+- **License**: [LICENSE](LICENSE)
+- **Issues & Bugs**: https://github.com/BuildIso/mck/issues

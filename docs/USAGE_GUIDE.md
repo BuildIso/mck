@@ -915,3 +915,185 @@ mck_syscall_init();
 mck_syscall_register(1, sys_write);
 long ret = mck_syscall_dispatch(1, fd, buf, len, 0);
 ```
+
+
+---
+
+# 52. Free-List Allocator (malloc/free)
+
+## Files
+- `include/mm/freelist.h`  
+- `src/mm/freelist.c`
+
+## Purpose  
+Coalescing free-list heap allocator supporting dynamic allocation and freeing over a caller-provided memory buffer. Aligns blocks to 8 bytes and prevents integer overflow wraparound.
+
+## Usage
+```c
+static unsigned char pool[65536];
+mck_freelist fl;
+mck_freelist_init(&fl, pool, sizeof(pool));
+void *p = mck_freelist_alloc(&fl, 256);
+mck_freelist_free(&fl, p);
+unsigned long free_left = mck_freelist_free_bytes(&fl);
+```
+
+---
+
+# 53. Virtual Memory Manager (VMM)
+
+## Files
+- `include/mm/vmm.h`  
+- `src/mm/vmm.c`
+
+## Purpose  
+Portable 2-level page table manager (1024 entries per level) supporting mapping, unmapping, and virtual-to-physical translation using caller-provided frame allocation callbacks.
+
+## Usage
+```c
+mck_vmm vmm;
+mck_vmm_init(&vmm, page_dir, alloc_frame_cb, free_frame_cb, &pmm);
+mck_vmm_map(&vmm, 0x00100000UL, 0x00100000UL, MCK_VMM_PRESENT | MCK_VMM_WRITABLE);
+unsigned long phys;
+if (mck_vmm_translate(&vmm, 0x00100000UL, &phys)) {
+    /* phys contains the mapped physical address */
+}
+mck_vmm_unmap(&vmm, 0x00100000UL);
+```
+
+---
+
+# 54. Spinlock
+
+## Files
+- `include/sys/spinlock.h`  
+- `src/sys/spinlock.c`
+
+## Purpose  
+Lightweight synchronization primitive for protecting shared kernel structures from concurrent access.
+
+## Usage
+```c
+mck_spinlock lock;
+mck_spinlock_init(&lock);
+mck_spinlock_lock(&lock);
+/* critical section */
+mck_spinlock_unlock(&lock);
+```
+
+---
+
+# 55. Interrupt Descriptor Table (IDT)
+
+## Files
+- `include/sys/idt.h`  
+- `src/sys/idt.c`
+
+## Purpose  
+Encodes interrupt gate descriptors and dispatches CPU exceptions and hardware IRQs (vectors 0–255) to registered C handlers.
+
+## Usage
+```c
+static mck_idt_entry idt[MCK_IDT_ENTRIES];
+mck_idt_init(idt, MCK_IDT_ENTRIES);
+mck_idt_set_gate(idt, MCK_IDT_ENTRIES, 32, (unsigned long)irq0_stub, 0x08, 0x8E);
+mck_idt_register_handler(32, timer_handler);
+mck_idt_dispatch(32, 0);
+```
+
+---
+
+# 56. Global Descriptor Table (GDT)
+
+## Files
+- `include/sys/gdt.h`  
+- `src/sys/gdt.c`
+
+## Purpose  
+Builds x86 GDT entries and initializes a standard 5-entry flat memory model (null, kernel code, kernel data, user code, user data).
+
+## Usage
+```c
+static mck_gdt_entry gdt[5];
+mck_gdt_init_flat(gdt, 5);
+```
+
+---
+
+# 57. Multiboot2 Tag Parser
+
+## Files
+- `include/boot/multiboot2.h`  
+- `src/boot/multiboot2.c`
+
+## Purpose  
+Validates the Multiboot2 magic value (`0x36D76289`) and safely iterates or searches tags (memory map, command line, framebuffer).
+
+## Usage
+```c
+if (mck_mb2_check_magic(magic)) {
+    const mck_mb2_tag *mmap = mck_mb2_find_tag(mbi_addr, MCK_MB2_TAG_MMAP);
+    mck_mb2_parse(mbi_addr, my_tag_callback, 0);
+}
+```
+
+---
+
+# 58. CMOS Real-Time Clock (RTC)
+
+## Files
+- `include/drivers/rtc.h`  
+- `src/drivers/rtc.c`
+
+## Purpose  
+Reads the current date and time from the x86 CMOS RTC, automatically converting BCD values to binary when needed.
+
+## Usage
+```c
+mck_rtc_time now;
+mck_rtc_read(&now);
+```
+
+---
+
+# 59. PCI Configuration Space Reader
+
+## Files
+- `include/drivers/pci.h`  
+- `src/drivers/pci.c`
+
+## Purpose  
+Reads 32-bit PCI configuration registers, vendor IDs, and device IDs using I/O ports `0xCF8`/`0xCFC`.
+
+## Usage
+```c
+mck_u16 vendor = mck_pci_vendor_id(0, 0, 0);
+if (vendor != 0xFFFF) {
+    mck_u16 device = mck_pci_device_id(0, 0, 0);
+}
+```
+
+---
+
+# 60. Inter-Process Communication (IPC) & Kernel Shell
+
+## Files
+- `include/sys/ipc.h`, `src/sys/ipc.c`  
+- `include/shell/shell.h`, `src/shell/shell.c`
+
+## Purpose  
+Provides a fixed-size message queue for task-to-task IPC and a lightweight command registry/dispatcher for building an interactive kernel shell.
+
+## Usage
+```c
+static mck_ipc_msg msgs[16];
+mck_ipc_queue q;
+mck_ipc_msg m = { 1, 2, 10, 42 };
+mck_ipc_init(&q, msgs, 16);
+mck_ipc_send(&q, &m);
+mck_ipc_recv(&q, &m);
+
+mck_shell_init();
+mck_shell_register("help", "List available commands", cmd_help);
+mck_shell_exec("help", 0, 0);
+```

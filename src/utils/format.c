@@ -1,9 +1,11 @@
 #include "utils/format.h"
 
 char *mck_format_u32(char *buf, unsigned long value) {
-    char tmp[16];
+    char tmp[24];
     unsigned long i = 0;
     unsigned long j;
+
+    if (!buf) return 0;
 
     if (value == 0) {
         buf[0] = '0';
@@ -25,9 +27,11 @@ char *mck_format_u32(char *buf, unsigned long value) {
 
 char *mck_format_hex_u32(char *buf, unsigned long value) {
     static const char hex[] = "0123456789ABCDEF";
-    char tmp[16];
+    char tmp[24];
     unsigned long i = 0;
     unsigned long j;
+
+    if (!buf) return 0;
 
     if (value == 0) {
         buf[0] = '0';
